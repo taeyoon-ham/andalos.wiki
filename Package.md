@@ -46,6 +46,7 @@ com.taeyoon.api
 * 도메인은 패키지 구조만 보더라도 어떤 서비스를 하는지 알 수 있도록 해야 한다.
 * 저수준인 프레임워크와 격리되어야 하고 오로지 도메인 로직에만 집중해야 한다.
 * 각 도메인 하위는 엔티티 객체와 행위로 구성한다. 
+
 # Application
 ```text
 ├── application           # 애플리케이션의 비즈니스 로직을 구현하는 사용 사례 계층
@@ -59,6 +60,7 @@ com.taeyoon.api
 * dto : 인터페이스 어답터 계층에서 데이터를 전송할 때 사용하는 객체들이 있는 곳이다.
 * service : 비즈니스 로직을 구현하는 곳이다.
 * exception : 비즈니스 로직 처리시 발생하는 exception 들이 있는 곳이다.
+
 # Infrastructure
 ```text
 ├── infra                 # 인프라스트럭처 계층 (데이터베이스, 메시징 시스템 등 외부와의 통신을 담당)
@@ -70,6 +72,7 @@ com.taeyoon.api
 * 애플리케이션 설정에 관련된 클래스, 데이터베이스 접근 관련된 클래스 또는 외부 인터페이스에 관련된 클래스들이 있는 곳이다.
 * Spring framework 를 사용할 경우 각종 configuration 클래스, Jpa 를 사용할 경우 repository 구현체 등이 있다.
 * external 은 타 시스템과의 인터페이스 관련된 클래스, 또는 cloud service 를 활용하기 위한 sdk 처리로직을 담당하는 클래스들이 있다.
+
 # Interfaces
 ```text
 └── interfaces            # 인터페이스 어댑터 계층 (사용자 인터페이스, 웹 API 등)
@@ -80,3 +83,10 @@ com.taeyoon.api
 * 인터페이스 어댑터 계층이다.
 * 하위 패키지만 보더라도 금방 이해가 될 것이다.
 * Spring framework 를 사용할 경우 Controller 가 여기에 위치한다.
+
+# 종합
+* 인터페이스 어댑터 계층 : `interfaces`, `infra`
+* 유스케이스 계층 : `application`
+* 엔티티 계층 : `domain`
+
+![the-clean-architecture](https://github.com/taeyoon-ham/andalos/assets/165914588/b75d2e98-ef09-464e-8fb1-fd3b3a60c1c0)
