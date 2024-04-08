@@ -35,7 +35,7 @@ Form 기반 login 을 사용하지 않을 경우 4개의 필터는 제외된다.
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
 			.csrf(AbstractHttpConfigurer::disable) 
-			.addFilterBefore(new JwtAuthenticationCustomFilter(jwtCustomProvider, SECRET_KEY),
+			.addFilterBefore(new CustomJwtAuthenticationFilter(customJwtProvider, SECRET_KEY),
 				UsernamePasswordAuthenticationFilter.class)
 			.authorizeHttpRequests(authorizeRequests ->
 				authorizeRequests
@@ -57,11 +57,68 @@ Form 기반 login 을 사용하지 않을 경우 4개의 필터는 제외된다.
 ```
 * 여기서는 Rest 기반의 token 인증방식으로 할 것이기에 `.csrf(AbstractHttpConfigurer::disable)` 는 disable 처리한다.
 * disable 을 명시하지 않을 경우 api 호출시 csrf token 이 없기에 403 에러가 발생한다.
-* token 인증처리를 담당하는 JwtAuthenticationCustomFilter 를 별도로 만들어 UsernamePasswordAuthenticationFilter 이전에 추가한다. (`.addFilterBefore(new JwtAuthenticationCustomFilter(jwtCustomProvider, SECRET_KEY), UsernamePasswordAuthenticationFilter.class)`)
-* `.formLogin` 을 설정하지 않았기 때문에 UsernamePasswordAuthenticationFilter 는 작동되지 않으나 JwtAuthenticationCustomFilter 가 위치 해야 할 곳은 UsernamePasswordAuthenticationFilter 이전에 있어야 한다.
+* token 인증처리를 담당하는 CustomJwtAuthenticationFilter 를 별도로 만들어 UsernamePasswordAuthenticationFilter 이전에 추가한다. (`.addFilterBefore(new CustomJwtAuthenticationFilter(customJwtProvider, SECRET_KEY), UsernamePasswordAuthenticationFilter.class)`)
+* `.formLogin` 을 설정하지 않았기 때문에 UsernamePasswordAuthenticationFilter 는 작동되지 않으나 CustomJwtAuthenticationFilter 가 위치 해야 할 곳은 UsernamePasswordAuthenticationFilter 이전에 있어야 한다.
 * URL 은 크게 3가지로 분리한다.
 * 첫번째, /api/** 에 해당하는 url 은 인증처리가 되어야 한다.
 * 두번째, /api/service/** 에 해당하는 url 은 회원권한이 있어야 한다.
 * 세번째, /api/admin/** 에 해당하는 url 은 어드민권한이 있어야 한다.
 * 여기서의 권한은 흔히들 말하는 메뉴별 권한, 유저별 권한, 부서별 권한 보다는 조금 더 넓은 범위의 서비스별 권한으로 해석하는 것이 옳다.
 * Actor 가 어드민 사용자인지, BtoC 사용자인지, BtoB 사용자인지 구별하여 서비스별로 권한 체크할 때 사용해야 활용 범위가 넓어진다.
+
+# CustomJwtAuthenticationFilter
+## doFilterInternal
+```Java
+	@Override
+	protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
+		@NonNull FilterChain filterChain) throws ServletException, IOException {
+		try {
+			String token = CustomJwtProvider.resolveToken(request);
+			CustomJwtProvider.validateToken(token, secretKey);
+			Authentication auth = customJwtProvider.getAuthentication(token, secretKey);
+			SecurityContextHolder.getContext().setAuthentication(auth);
+		} catch (AuthorizationNotFoundException ae) {
+			// skip
+		} catch (ExpiredJwtException ee) {
+			log.warn(ee.getMessage());
+			response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "The token has expired.");
+			return; // 다음 진행이 되지 않아야 401 로 응답됨.
+		} catch (Exception e) {
+			log.warn(e.getMessage());
+			response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "The token is invalid.");
+			return; // 다음 진행이 되지 않아야 401 로 응답됨.
+		}
+
+		filterChain.doFilter(request, response);
+	}
+```
+* `CustomJwtProvider.validateToken(token, secretKey);` : CustomJwtAuthenticationFilter 생성시 인자로 전달받은 CustomJwtProvider 와 secretKey 로 token 을 검증한다. 
+* `Authentication auth = customJwtProvider.getAuthentication(token, secretKey);` : CustomJwtProvider 에서 인증정보를 획득하고
+* `SecurityContextHolder.getContext().setAuthentication(auth);` : SecurityContextHolder 에 저장한다.
+
+# CustomJwtProvider
+```Java
+...
+
+	// header.Authorization 에서 bearer token 취득
+	public static String resolveToken(HttpServletRequest request) {
+		String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+		if (authorization == null)
+			throw new AuthorizationNotFoundException("The request header does not contain Authorization.");
+		return authorization.split(" ")[1].trim();
+	}
+
+	public static boolean validateToken(String token, String secretKey) {
+		secretKey = getBase64EncodeSecretKey(secretKey);
+		Jws<Claims> claims = Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(token);
+		return claims.getBody().getExpiration().after(new Date());
+	}
+
+	public Authentication getAuthentication(String token, String secretKey) {
+		// todo 차후 redis 에서 조회하는 방식으로 변경.
+		UserDetails userDetails = userServiceImpl.loadUserByUsername(getSubject(token, secretKey));
+		return new UsernamePasswordAuthenticationToken(userDetails, token, userDetails.getAuthorities());
+	}
+
+,,,
+```
