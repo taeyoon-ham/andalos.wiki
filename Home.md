@@ -80,5 +80,5 @@ com.taeyoon.api
     └── rest              # REST API 인터페이스
 ```
 * 인터페이스 어댑터 계층이다.
-* 하위 패지지만 보더라도 금방 이해가 될 것이다.
+* 하위 패키지만 보더라도 금방 이해가 될 것이다.
 * Spring framework 를 사용할 경우 Controller 가 여기에 위치한다.
