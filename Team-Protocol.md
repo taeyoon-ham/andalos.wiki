@@ -16,4 +16,7 @@ Accept-Language : ko-KR,ko;q=0.9, en-US;q=0.8, en;q=0.7
 * 유효성 및 데이터 정합성 체크시 CustomAssert.class 를 활용한다.
 ```Java
 CustomAssert.notNull(userDto.getEmail(), MsgConsts.ERROR_NOT_BLANK, "[email]");
+CustomAssert.notNull(userDto.getFirstName(), MsgConsts.ERROR_NOT_BLANK, "[firstName]");
+CustomAssert.notNull(userDto.getLastName(), MsgConsts.ERROR_NOT_BLANK, "[lastName]");
+CustomAssert.notNull(userDto.getTelNo(), MsgConsts.ERROR_NOT_BLANK, "[email]");
 ```
