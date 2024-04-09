@@ -113,7 +113,7 @@ public class DisableEncodeUrlFilter extends OncePerRequestFilter {
             } else if (url.equals(absolute) && !hasPath(url)) {
                 url += '/';
             }
-            return toEncoded(url, request.getSessionInternal().getIdInternal());
+            return toEncoded(url, request.getSessionInternal().getIdInternal());  // <=== 여기서 session id 가 url 에 query string 으로 추가된다.
         } else {
             return url;
         }
