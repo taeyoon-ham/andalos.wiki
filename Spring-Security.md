@@ -95,8 +95,15 @@ http.requiresChannel((requiresChannel) -> ~~)
 
 
 // BasicAuthenticationFilter 를 추가합니다.
-// 
+// HTTP 요청의 BASIC 인증 헤더를 처리하여 그 결과를 SecurityContextHolder에 넣습니다.
 http.httpBasic(withDefaults());
+
+// RequestMatcherRedirectFilter 를 추가합니다.
+// RequestMatcher와 일치하는 요청을 지정된 URL로 리다이렉트하는 필터입니다.
+http.passwordManagement(passwordManagement -> ~~);
+
+// 지정된 Url 에서만 security 가 적용되도록 합니다.
+http.securityMatchers((matchers) -> matchers.requestMatchers("/api/**"));
 
 http.jee((jee) -> ~~)
 ```
