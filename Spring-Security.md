@@ -1,3 +1,6 @@
+# Version
+* Spring Security : 6.2.3
+
 # Servlet Application Architecture
 * [Guide](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
 
