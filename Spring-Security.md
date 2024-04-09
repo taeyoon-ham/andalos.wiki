@@ -8,7 +8,7 @@
 ```java
 
 // HeaderWriterFilter 를 securityFilterChain에 추가합니다.
-http.headers((headers) -> headers.~~);
+http.headers((headers) -> headers. ~~);
 
 // CorsFilter를 추가합니다.
 http.cors(withDefaults());
@@ -17,10 +17,88 @@ http.cors(withDefaults());
 http.sessionManagement((sessionManagement) -> sessionManagement.~~);
 
 // portMapper 에 port 를 등록합니다. requiresChannel 설정에 의해 사용됩니다.
-// 9090 port 를 9443 으로 redirect 등
+// 9090 port 를 9443 으로 redirect
 http.portMapper((portMapper) -> portMapper
   					.http(9090).mapsTo(9443)
   					.http(80).mapsTo(443));
+
+// X509AuthenticationFilter 를 추가합니다.
+// X509 인증서에서 사용자 이름을 추출하려고 시도합니다. 이 기능이 작동하려면 서블릿 컨테이너가 클라이언트 인증서를 요청하도록 구성되어야 합니다.
+http.x509(withDefaults());
+
+// RememberMeAuthenticationFilter 를 추가합니다.
+// session 이 만료되거나 쿠키가 없더라도 애플리케이션이 기억하는 기능입니다. (자동로그인)
+http.rememberMe(withDefaults());
+
+// AuthorizationFilter 를 추가합니다.
+// 인증된 사용자가 접근할 수 있는 url 과 권한을 체크합니다.
+http.authorizeHttpRequests((authorizeHttpRequests) -> ~~);
+
+// RequestCacheAwareFilter 를 추가합니다.
+// 저장된 요청이 캐시되어 있고 현재 요청과 일치하는 경우 저장된 요청을 재구성하는 역할을 담당합니다.
+http.requestCache((requestCache) -> ~~);
+
+// ExceptionTranslationFilter 를 추가합니다.
+// 필터 체인 내에서 발생하는 모든 AccessDeniedException 및 AuthenticationException을 처리합니다.
+http.exceptionHandling((exceptionHandling) ->~~)
+
+// SecurityContextHolderFilter 를 추가합니다.
+// SecurityContextRepository를 사용하여 SecurityContext를 얻고 이를 SecurityContextHolder에 설정하는 jakarta.servlet.Filter입니다
+http.securityContext((securityContext) -> ~~)
+
+// SecurityContextHolderAwareRequestFilter 를 추가합니다.
+// exceptionHandling, logout 설정정보를 참조하여 SecurityContextHolderAwareRequestFilter 에 셋팅합니다.
+http.servletApi((servletApi) -> ~~);
+
+// CsrfFilter 를 추가합니다.
+// 동기화 토큰 패턴을 사용하여 CSRF 보호를 적용합니다.
+// logout, sessionManagement 설정정보를 참조합니다.
+http.csrf((csrf) -> ~~);
+
+// LogoutFilter 를 추가합니다.
+// 로그아웃 후 사용된 생성자에 따라 구성된 LogoutSuccessHandler 또는 logoutSuccessUrl에 의해 결정된 URL로 리다이렉트가 수행됩니다.
+http.logout((logout) -> ~~);
+
+// AnonymousAuthenticationFilter 를 추가합니다.
+// SecurityContextHolder에 Authentication 객체가 없는지 감지하고 필요한 경우 하나를 채웁니다.
+http.anonymous((anonymous) -> ~~);
+
+
+// UsernamePasswordAuthenticationFilter 를 추가합니다.
+// login url 를 설정하지 않을경우 DefaultLoginPageGeneratingFilter, DefaultLogoutPageGeneratingFilter 가 추가됩니다.
+http.formLogin((formLogin) -> ~~);
+
+// Saml2WebSsoAuthenticationRequestFilter 를 추가합니다.
+http.saml2Login(withDefaults());
+
+// logout 설정을 참조하고 CsrfFilter 앞에 Saml2LogoutRequestFilter, Saml2LogoutResponseFilter 를 추가합니다.
+http.saml2Logout(withDefaults());
+
+// BasicAuthenticationFilter 앞에 Saml2MetadataFilter 를 추가합니다.
+http.saml2Metadata(Customizer. withDefaults());
+
+// OAuth2AuthorizationRequestRedirectFilter 를 추가합니다.
+// 이 필터는 최종 사용자의 사용자 에이전트를 인증 서버의 인증 엔드포인트로 리다이렉트함으로써 권한 부여 코드 부여 흐름을 시작합니다.
+http.oauth2Login(withDefaults());
+
+// OAuth2AuthorizationRequestRedirectFilter, OAuth2AuthorizationCodeGrantFilter 를 추가합니다.
+// OAuth 2.0 권한 부여 코드 부여를 위한 필터로, OAuth 2.0 인증 응답 처리를 담당합니다.
+http.oauth2Client(withDefaults());
+
+// BearerTokenAuthenticationFilter 를 추가합니다.
+// OAuth 2.0 베어러 토큰을 포함하는 요청을 인증합니다. 이 필터는 OAuth 2.0 베어러 토큰을 인증할 수 있는 AuthenticationManager와 연결되어야 합니다.
+http.oauth2ResourceServer((oauth2ResourceServer) -> ~~);
+
+// ChannelProcessingFilter 를 추가합니다.
+// 요청이 필요한 채널을 통해 전달되도록 보장합니다. 실제 채널 보안 결정과 필요한 조치를 구성된 ChannelDecisionManager에 위임합니다. 
+http.requiresChannel((requiresChannel) -> ~~)
+
+
+// BasicAuthenticationFilter 를 추가합니다.
+// 
+http.httpBasic(withDefaults());
+
+http.jee((jee) -> ~~)
 ```
 * 
 
