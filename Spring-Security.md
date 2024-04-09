@@ -3,6 +3,7 @@
 
 # Servlet Application Architecture
 * [Guide](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
+* [한글 가이드 문서 (5.3.2.RELEASE)](https://godekdls.github.io/Spring%20Security/servletsecuritythebigpicture/)
 
 # HttpSecurity 설정과 SercurityFilter 와의 관계
 ```java
