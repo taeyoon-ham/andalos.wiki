@@ -4,6 +4,29 @@
 # Servlet Application Architecture
 * [Guide](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
 
+# HttpSecurity 설정과 SercurityFilter 와의 관계
+```java
+
+// HeaderWriterFilter 를 securityFilterChain에 추가합니다.
+http.headers((headers) -> headers.~~);
+
+// CorsFilter를 추가합니다.
+http.cors(withDefaults());
+
+// SessionManagementFilter, ConcurrentSessionFilter, DisableEncodeUrlFilter, ForceEagerSessionCreationFilter 를 추가합니다.
+http.sessionManagement((sessionManagement) -> sessionManagement.~~);
+
+// portMapper 에 port 를 등록합니다. requiresChannel 설정에 의해 사용됩니다.
+// 9090 port 를 9443 으로 redirect 등
+http.portMapper((portMapper) -> portMapper
+  					.http(9090).mapsTo(9443)
+  					.http(80).mapsTo(443));
+```
+* 
+
+
+
+
 # Default Filter
 * DisableEncodeUrlFilter
 * WebAsyncManagerIntegrationFilter
