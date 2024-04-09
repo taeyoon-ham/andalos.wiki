@@ -128,6 +128,49 @@ http.sessionManagement(AbstractHttpConfigurer::disable)
 ...
 ```
 
+## WebAsyncManagerIntegrationFilter
+* SecurityContextCallableProcessingInterceptor를 사용하여 SecurityContext와 Spring Web의 WebAsyncManager 사이의 통합을 제공합니다. beforeConcurrentHandling(org.springframework.web.context.request.NativeWebRequest, Callable)을 사용하여 Callable에서 SecurityContext를 채웁니다.
+* 즉, 비동기 처리시 파생되는 Thread 에서SecurityContext 에 접근할 수 있도록 통합합니다.
+```java
+public final class WebAsyncManagerIntegrationFilter extends OncePerRequestFilter {
+
+	private static final Object CALLABLE_INTERCEPTOR_KEY = new Object();
+
+	private SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder
+		.getContextHolderStrategy();
+
+	@Override
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+			throws ServletException, IOException {
+		WebAsyncManager asyncManager = WebAsyncUtils.getAsyncManager(request);
+		SecurityContextCallableProcessingInterceptor securityProcessingInterceptor = (SecurityContextCallableProcessingInterceptor) asyncManager
+			.getCallableInterceptor(CALLABLE_INTERCEPTOR_KEY);
+		if (securityProcessingInterceptor == null) {
+			SecurityContextCallableProcessingInterceptor interceptor = new SecurityContextCallableProcessingInterceptor();
+			interceptor.setSecurityContextHolderStrategy(this.securityContextHolderStrategy);
+			asyncManager.registerCallableInterceptor(CALLABLE_INTERCEPTOR_KEY, interceptor);
+		}
+		filterChain.doFilter(request, response);
+	}
+
+	/**
+	 * Sets the {@link SecurityContextHolderStrategy} to use. The default action is to use
+	 * the {@link SecurityContextHolderStrategy} stored in {@link SecurityContextHolder}.
+	 *
+	 * @since 5.8
+	 */
+	public void setSecurityContextHolderStrategy(SecurityContextHolderStrategy securityContextHolderStrategy) {
+		Assert.notNull(securityContextHolderStrategy, "securityContextHolderStrategy cannot be null");
+		this.securityContextHolderStrategy = securityContextHolderStrategy;
+	}
+
+}
+```
+> WebAsyncManager asyncManager = WebAsyncUtils.getAsyncManager(request);
+* WebAsyncManager 를 받아와 SecurityContextHolderStrategy 가 없을 경우 주입시킵니다.
+* WebAsyncManager 란 비동기 요청 처리를 관리하기 위한 중심 클래스 입니다.
+
+
 
 
 # Security Config
