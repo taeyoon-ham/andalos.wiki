@@ -27,6 +27,7 @@ BasicAuthenticationFilter
 Form 기반 login 을 사용하지 않을 경우 4개의 필터는 제외된다.
 ```
 ## DisableEncodeUrlFilter
+* HttpServletResponse를 사용하여 URL을 인코딩하는 것을 비활성화하여, 세션 ID가 HTTP 접근 로그와 같은 것들에서 유출될 수 있기 때문에, URL에 세션 ID를 포함하는 것을 방지합니다.
 ```Java
 /**
  * Disables encoding URLs using the {@link HttpServletResponse} to prevent including the
@@ -78,8 +79,51 @@ public class DisableEncodeUrlFilter extends OncePerRequestFilter {
 }
 
 ```
+> filterChain.doFilter(request, new DisableEncodeUrlResponseWrapper(response));
+* 다음 필터에 response 를 DisableEncodeUrlResponseWrapper 로 교체해서 전달한다.
+* DisableEncodeUrlResponseWrapper 는 HttpServletResponseWrapper 의 encodeURL, encodeRedirectURL 메서드만 재정의 하였다.
+* 전달 받은 url 을 그대로 리턴한다.
+* 그렇지 않을 경우 org.apache.catalina.connector.Response.class 의 encodeURL 에 의해 session id 가 노출된다.
+```Java
+    /**
+     * Encode the session identifier associated with this response into the specified URL, if necessary.
+     *
+     * @param url URL to be encoded
+     *
+     * @return <code>true</code> if the URL was encoded
+     */
+    @Override
+    public String encodeURL(String url) {
 
+        String absolute;
+        try {
+            absolute = toAbsolute(url);
+        } catch (IllegalArgumentException iae) {
+            // Relative URL
+            return url;
+        }
 
+        if (isEncodeable(absolute)) {
+            // W3c spec clearly said
+            if (url.equalsIgnoreCase("")) {
+                url = absolute;
+            } else if (url.equals(absolute) && !hasPath(url)) {
+                url += '/';
+            }
+            return toEncoded(url, request.getSessionInternal().getIdInternal());
+        } else {
+            return url;
+        }
+
+    }
+``` 
+* 즉 `DisableEncodeUrlFilter` 는 세션을 사용할때만 관련이 있다.
+* Security config 설정에서 `sessionManagement` 를 disable 처리하면 해당 필터가 작동되지 않는다.
+```java
+...
+http.sessionManagement(AbstractHttpConfigurer::disable)
+...
+```
 
 
 
