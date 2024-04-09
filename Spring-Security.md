@@ -63,7 +63,6 @@ http.logout((logout) -> ~~);
 // SecurityContextHolder에 Authentication 객체가 없는지 감지하고 필요한 경우 하나를 채웁니다.
 http.anonymous((anonymous) -> ~~);
 
-
 // UsernamePasswordAuthenticationFilter 를 추가합니다.
 // login url 를 설정하지 않을경우 DefaultLoginPageGeneratingFilter, DefaultLogoutPageGeneratingFilter 가 추가됩니다.
 http.formLogin((formLogin) -> ~~);
@@ -93,7 +92,6 @@ http.oauth2ResourceServer((oauth2ResourceServer) -> ~~);
 // 요청이 필요한 채널을 통해 전달되도록 보장합니다. 실제 채널 보안 결정과 필요한 조치를 구성된 ChannelDecisionManager에 위임합니다. 
 http.requiresChannel((requiresChannel) -> ~~)
 
-
 // BasicAuthenticationFilter 를 추가합니다.
 // HTTP 요청의 BASIC 인증 헤더를 처리하여 그 결과를 SecurityContextHolder에 넣습니다.
 http.httpBasic(withDefaults());
@@ -105,6 +103,7 @@ http.passwordManagement(passwordManagement -> ~~);
 // 지정된 Url 에서만 security 가 적용되도록 합니다.
 http.securityMatchers((matchers) -> matchers.requestMatchers("/api/**"));
 
+// J2eePreAuthenticatedProcessingFilter 를 추가합니다.
 http.jee((jee) -> ~~)
 ```
 * 
