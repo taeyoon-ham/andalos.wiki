@@ -88,11 +88,15 @@ Login Form - src/main/resources/templates/login.html
 * logout이라는 이름의 HTTP 매개변수가 발견되면, 사용자가 성공적으로 로그아웃했음을 나타냅니다.
 
 ***
-**추가되는 Filters**_
+**_추가되는 Filters_**
 - **UsernamePasswordAuthenticationFilter**
 - **DefaultLoginPageGeneratingFilter**
 - **DefaultLogoutPageGeneratingFilter**
+- **LogoutFilter**
 ***
+
+**_위 Filter 가 적용되는 절차를 보려면 FormLoginConfigurer 를 보면 됩니다._**
+
 
 Custom Login Form Configuration
 ```Java
@@ -106,6 +110,57 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 }
 ```
 ***
-**추가되는 Filters**_
+**추가되는 Filters**
 - **UsernamePasswordAuthenticationFilter**
+- **LogoutFilter**
 ***
+
+# Basic Authentication
+이 섹션에서는 스프링 시큐리티가 서블릿 기반 애플리케이션을 위한 기본 HTTP 인증을 지원하는 방법에 대한 세부 정보를 제공합니다.
+
+이 섹션에서는 스프링 시큐리티 내에서 HTTP 기본 인증이 어떻게 작동하는지 설명합니다. 먼저, WWW-Authenticate 헤더가 인증되지 않은 클라이언트에게 다시 전송되는 것을 볼 수 있습니다:
+![basicauthenticationentrypoint](https://github.com/taeyoon-ham/andalos/assets/165914588/5831e1ea-3132-4208-ae81-c9f2d6d5b6ca)
+
+앞서 언급된 그림은 우리의 SecurityFilterChain 다이어그램을 기반으로 합니다.
+
+1. 먼저, 사용자가 권한이 없는 리소스 /private에 대해 인증되지 않은 요청을 합니다.
+2. 스프링 시큐리티의 AuthorizationFilter는 인증되지 않은 요청이 거부되었음을 나타내기 위해 AccessDeniedException을 발생시킵니다.
+3. 사용자가 인증되지 않았기 때문에, ExceptionTranslationFilter는 Start Authentication을 시작합니다. 구성된 AuthenticationEntryPoint는 BasicAuthenticationEntryPoint의 인스턴스로, WWW-Authenticate 헤더를 전송합니다. RequestCache는 일반적으로 NullRequestCache로, 클라이언트가 원래 요청한 요청을 다시 재생할 수 있으므로 요청을 저장하지 않습니다.
+
+클라이언트가 WWW-Authenticate 헤더를 받으면, 사용자 이름과 비밀번호로 다시 시도해야 함을 알게 됩니다. 다음 이미지는 사용자 이름과 비밀번호가 처리되는 흐름을 보여줍니다:
+
+![basicauthenticationfilter](https://github.com/taeyoon-ham/andalos/assets/165914588/901e4212-6963-432a-ba85-17c6e6bb87a4)
+
+앞서 언급된 그림은 우리의 SecurityFilterChain 다이어그램을 기반으로 합니다.
+
+1. 사용자가 사용자 이름과 비밀번호를 제출할 때, BasicAuthenticationFilter는 HttpServletRequest에서 사용자 이름과 비밀번호를 추출하여 UsernamePasswordAuthenticationToken을 생성합니다. 이는 Authentication의 한 유형입니다.
+2. 다음으로, UsernamePasswordAuthenticationToken은 인증을 위해 AuthenticationManager로 전달됩니다. AuthenticationManager의 구체적인 모습은 사용자 정보가 어떻게 저장되어 있는지에 따라 달라집니다.
+3. 인증에 실패하면, 실패입니다.
+- 1. SecurityContextHolder가 비워집니다.
+- 2. RememberMeServices.loginFail이 호출됩니다. 리멤버 미(remember me)가 구성되지 않은 경우, 이는 작업 없음입니다. Javadoc에서 RememberMeServices 인터페이스를 참조하세요.
+- 3. AuthenticationEntryPoint가 호출되어 WWW-Authenticate가 다시 전송되도록 합니다. Javadoc에서 AuthenticationEntryPoint 인터페이스를 참조하세요.
+인증에 성공하면, 성공입니다.
+
+4. Authentication이 SecurityContextHolder에 설정됩니다.
+- 1. RememberMeServices.loginSuccess가 호출됩니다. 리멤버 미가 구성되지 않은 경우, 이는 작업 없음입니다. Javadoc에서 RememberMeServices 인터페이스를 참조하세요.
+- 2. BasicAuthenticationFilter는 FilterChain.doFilter(request,response)를 호출하여 애플리케이션의 나머지 로직으로 계속 진행합니다. Javadoc에서 - 3. BasicAuthenticationFilter 클래스를 참조하세요.
+
+기본적으로, 스프링 시큐리티의 HTTP 기본 인증 지원이 활성화되어 있습니다. 그러나, 서블릿 기반 구성이 제공되는 즉시, HTTP 기본은 명시적으로 제공되어야 합니다.
+```Java
+@Bean
+public SecurityFilterChain filterChain(HttpSecurity http) {
+	http
+		// ...
+		.httpBasic(withDefaults());
+	return http.build();
+}
+```
+
+***
+**추가되는 Filters**
+- **BasicAuthenticationFilter**
+***
+
+
+
+
