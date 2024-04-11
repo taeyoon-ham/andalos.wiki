@@ -168,6 +168,9 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 - **BasicAuthenticationFilter**
 ***
 
+## httpBasic 설정에 따른 객체 생성
+
+![UsernamePasswordMechanism-HttpBasic](https://github.com/taeyoon-ham/andalos/assets/165914588/05dafd81-5123-4794-a036-20ee2edea1b7)
 
 
 
