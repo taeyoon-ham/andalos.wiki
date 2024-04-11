@@ -87,6 +87,13 @@ Login Form - src/main/resources/templates/login.html
 * error라는 이름의 HTTP 매개변수가 발견되면, 사용자가 유효한 사용자 이름이나 비밀번호를 제공하지 못했음을 나타냅니다.
 * logout이라는 이름의 HTTP 매개변수가 발견되면, 사용자가 성공적으로 로그아웃했음을 나타냅니다.
 
+***
+**추가되는 Filters**_
+- **UsernamePasswordAuthenticationFilter**
+- **DefaultLoginPageGeneratingFilter**
+- **DefaultLogoutPageGeneratingFilter**
+***
+
 Custom Login Form Configuration
 ```Java
 public SecurityFilterChain filterChain(HttpSecurity http) {
@@ -98,3 +105,7 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 	// ...
 }
 ```
+***
+**추가되는 Filters**_
+- **UsernamePasswordAuthenticationFilter**
+***
