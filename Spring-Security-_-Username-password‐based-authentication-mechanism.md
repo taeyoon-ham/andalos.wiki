@@ -9,6 +9,9 @@ Spring Security는 HttpServletRequest에서 사용자 이름과 비밀번호를 
 * Basic
 * Digest
 
+## 설정에 따른 추가되는 필터
+![UsernamePasswordMechanism-페이지-1](https://github.com/taeyoon-ham/andalos/assets/165914588/29dc592f-02d9-4b54-ad7a-a63139e4dd47)
+
 
 # Form Login
 스프링 시큐리티는 HTML 폼을 통해 제공되는 사용자 이름과 비밀번호에 대한 지원을 제공합니다. 이 섹션에서는 스프링 시큐리티 내에서 폼 기반 인증이 어떻게 작동하는지에 대한 세부 정보를 제공합니다.
