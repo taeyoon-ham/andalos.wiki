@@ -117,6 +117,11 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 - **LogoutFilter**
 ***
 
+## formLogin 설정에 따른 객체 생성
+![UsernamePasswordMechanism-페이지-1 (4)](https://github.com/taeyoon-ham/andalos/assets/165914588/b171277f-5009-42ab-960d-e2d83bb93767)
+
+
+
 # Basic Authentication
 이 섹션에서는 스프링 시큐리티가 서블릿 기반 애플리케이션을 위한 기본 HTTP 인증을 지원하는 방법에 대한 세부 정보를 제공합니다.
 
