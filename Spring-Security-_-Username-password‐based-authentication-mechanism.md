@@ -9,8 +9,9 @@ Spring Security는 HttpServletRequest에서 사용자 이름과 비밀번호를 
 * Basic
 * Digest
 
-## 설정에 따라 추가되는 필터
-![UsernamePasswordMechanism-페이지-1 (2)](https://github.com/taeyoon-ham/andalos/assets/165914588/1e7ab961-ea27-4d0d-a647-f3695aba85f7)
+## 관련있는 필터
+![UsernamePasswordMechanism-페이지-2](https://github.com/taeyoon-ham/andalos/assets/165914588/51a8e936-ea82-4234-a8d0-292df2d5f954)
+
 
 # Form Login
 스프링 시큐리티는 HTML 폼을 통해 제공되는 사용자 이름과 비밀번호에 대한 지원을 제공합니다. 이 섹션에서는 스프링 시큐리티 내에서 폼 기반 인증이 어떻게 작동하는지에 대한 세부 정보를 제공합니다.
@@ -117,8 +118,8 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 - **LogoutFilter**
 ***
 
-## formLogin 설정에 따른 객체 생성
-![UsernamePasswordMechanism-페이지-1 (4)](https://github.com/taeyoon-ham/andalos/assets/165914588/b171277f-5009-42ab-960d-e2d83bb93767)
+## formLogin 설정과 관련있는 객체들
+![UsernamePasswordMechanism-FormLogin (3)](https://github.com/taeyoon-ham/andalos/assets/165914588/05a21eca-c102-4a8b-bbe6-3db47b22b3a0)
 
 
 
@@ -168,9 +169,9 @@ public SecurityFilterChain filterChain(HttpSecurity http) {
 - **BasicAuthenticationFilter**
 ***
 
-## httpBasic 설정에 따른 객체 생성
+## httpBasic 설정과 관련있는 객체들
+![UsernamePasswordMechanism-HttpBasic (2)](https://github.com/taeyoon-ham/andalos/assets/165914588/3fb569a8-cd2c-4ded-9af6-d17d4f6a0f73)
 
-![UsernamePasswordMechanism-HttpBasic](https://github.com/taeyoon-ham/andalos/assets/165914588/05dafd81-5123-4794-a036-20ee2edea1b7)
 
 
 
