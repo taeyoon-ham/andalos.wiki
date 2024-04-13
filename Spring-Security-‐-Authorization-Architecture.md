@@ -166,8 +166,7 @@ static MethodSecurityExpressionHandler methodSecurityExpressionHandler(RoleHiera
 > 시큐리티에는 몇 가지 레거시 컴포넌트가 포함되어 있습니다. 아직 제거되지 않았기 때문에, 역사적인 목적을 위해 문서가 포함되어 있습니다. 권장되는 대체 제품은 위에 나열되어 있습니다.
 
 ### The AccessDecisionManager
-
-
+AccessDecisionManager는 AbstractSecurityInterceptor에 의해 호출되며 최종 접근 제어 결정을 내리는 책임을 집니다. AccessDecisionManager 인터페이스는 세 가지 메소드를 포함하고 있습니다:
 ```java
 void decide(Authentication authentication, Object secureObject,
 	Collection<ConfigAttribute> attrs) throws AccessDeniedException;
@@ -176,6 +175,62 @@ boolean supports(ConfigAttribute attribute);
 
 boolean supports(Class clazz);
 ```
+AccessDecisionManager의 decide 메소드는 인가 결정을 내리기 위해 필요한 모든 관련 정보를 전달받습니다. 특히, 보안 객체를 전달함으로써 실제 보안 객체 호출에 포함된 인자들을 검사할 수 있습니다. 예를 들어, 보안 객체가 MethodInvocation이라고 가정해 보겠습니다. MethodInvocation에서 어떤 Customer 인자를 조회한 다음, AccessDecisionManager에서 어떤 보안 로직을 구현하여 그 고객에 대한 작업을 원칙적으로 허용할 수 있도록 할 수 있습니다. 접근이 거부되면 AccessDeniedException을 발생시킬 것으로 예상됩니다.
 
+supports(ConfigAttribute) 메소드는 시작 시 AbstractSecurityInterceptor에 의해 호출되어 AccessDecisionManager가 전달된 ConfigAttribute를 처리할 수 있는지 결정합니다. supports(Class) 메소드는 보안 인터셉터 구현에 의해 호출되어 구성된 AccessDecisionManager가 보안 인터셉터가 제시하는 보안 객체 유형을 지원하는지 확인합니다.
 
+### Voting-Based AccessDecisionManager 구현
+사용자는 모든 인가 측면을 제어하기 위해 자체 AccessDecisionManager를 구현할 수 있지만, 스프링 시큐리티는 투표에 기반한 여러 AccessDecisionManager 구현을 포함하고 있습니다. Voting Decision Manager는 관련 클래스를 설명합니다.
 
+다음 이미지는 AccessDecisionManager 인터페이스를 보여줍니다:
+
+![access-decision-voting](https://github.com/taeyoon-ham/andalos/assets/165914588/d7e07616-b7bc-46a1-b349-02c43fb4e959)
+
+이 접근 방식을 사용하면 일련의 AccessDecisionVoter 구현체가 인가 결정에 대해 폴링됩니다. 그런 다음 AccessDecisionManager는 투표의 평가를 바탕으로 AccessDeniedException을 발생시킬지 여부를 결정합니다.
+
+AccessDecisionVoter 인터페이스에는 세 가지 메소드가 있습니다:
+```java
+int vote(Authentication authentication, Object object, Collection<ConfigAttribute> attrs);
+
+boolean supports(ConfigAttribute attribute);
+
+boolean supports(Class clazz);
+```
+구체적인 구현은 int를 반환하며, 가능한 값은 AccessDecisionVoter에 정의된 정적 필드인 ACCESS_ABSTAIN, ACCESS_DENIED, 그리고 ACCESS_GRANTED를 반영합니다. 투표 구현체는 인가 결정에 대한 의견이 없을 경우 ACCESS_ABSTAIN을 반환합니다. 의견이 있는 경우에는 ACCESS_DENIED 또는 ACCESS_GRANTED 중 하나를 반환해야 합니다.
+
+스프링 시큐리티에서 제공하는 세 가지 구체적인 AccessDecisionManager 구현체는 투표를 집계합니다. ConsensusBased 구현체는 기권 투표가 아닌 투표의 합의에 따라 접근을 허용하거나 거부합니다. 투표가 동일하거나 모든 투표가 기권일 경우의 행동을 제어하는 속성이 제공됩니다. AffirmativeBased 구현체는 하나 이상의 ACCESS_GRANTED 투표가 있을 경우 접근을 허용합니다(즉, 최소한 하나의 허용 투표가 있는 경우 거부 투표는 무시됩니다). ConsensusBased 구현체와 마찬가지로, 모든 투표자가 기권할 경우의 행동을 제어하는 매개변수가 있습니다. UnanimousBased 제공자는 접근을 허용하기 위해 만장일치 ACCESS_GRANTED 투표를 기대하며, 기권은 무시합니다. ACCESS_DENIED 투표가 있으면 접근을 거부합니다. 다른 구현체와 마찬가지로 모든 투표자가 기권할 경우의 행동을 제어하는 매개변수가 있습니다.
+
+투표를 다르게 집계하는 사용자 정의 AccessDecisionManager를 구현할 수도 있습니다. 예를 들어, 특정 AccessDecisionVoter의 투표에 추가 가중치를 부여하거나 특정 투표자의 거부 투표에 거부권 효과를 줄 수 있습니다.
+
+#### RoleVoter
+스프링 시큐리티와 함께 제공되는 가장 일반적으로 사용되는 AccessDecisionVoter는 RoleVoter로, 구성 속성을 역할 이름으로 처리하고 사용자가 해당 역할에 할당된 경우 접근을 허용하기 위해 투표합니다.
+
+ConfigAttribute가 ROLE_ 접두사로 시작하는 경우에 투표합니다. ROLE_ 접두사로 시작하는 하나 이상의 ConfigAttributes와 정확히 일치하는 문자열 표현( getAuthority() 메소드에서 반환)을 반환하는 GrantedAuthority가 있으면 접근을 허용하기 위해 투표합니다. ROLE_로 시작하는 ConfigAttribute와 정확히 일치하지 않는 경우 RoleVoter는 접근을 거부하기 위해 투표합니다. ROLE_로 시작하는 ConfigAttribute가 없으면 기권합니다.
+
+#### AuthenticatedVoter
+또 다른 투표자는 우리가 암시적으로 본 AuthenticatedVoter로, 익명, 완전 인증, 기억하기 인증된 사용자를 구분하는 데 사용할 수 있습니다. 많은 사이트에서는 기억하기 인증 하에 일정한 제한된 접근을 허용하지만, 사용자가 로그인하여 자신의 신원을 확인함으로써 전체 접근을 요구합니다.
+
+IS_AUTHENTICATED_ANONYMOUSLY 속성을 사용하여 익명 접근을 허용할 때 이 속성은 AuthenticatedVoter에 의해 처리되었습니다. 자세한 내용은 AuthenticatedVoter를 참조하십시구체적인 구현은 int를 반환하며, 가능한 값은 AccessDecisionVoter에 정의된 정적 필드인 ACCESS_ABSTAIN, ACCESS_DENIED, 그리고 ACCESS_GRANTED를 반영합니다. 투표 구현체는 인가 결정에 대한 의견이 없을 경우 ACCESS_ABSTAIN을 반환합니다. 의견이 있는 경우에는 ACCESS_DENIED 또는 ACCESS_GRANTED 중 하나를 반환해야 합니다.
+
+스프링 시큐리티에서 제공하는 세 가지 구체적인 AccessDecisionManager 구현체는 투표를 집계합니다. ConsensusBased 구현체는 기권 투표가 아닌 투표의 합의에 따라 접근을 허용하거나 거부합니다. 투표가 동일하거나 모든 투표가 기권일 경우의 행동을 제어하는 속성이 제공됩니다. AffirmativeBased 구현체는 하나 이상의 ACCESS_GRANTED 투표가 있을 경우 접근을 허용합니다(즉, 최소한 하나의 허용 투표가 있는 경우 거부 투표는 무시됩니다). ConsensusBased 구현체와 마찬가지로, 모든 투표자가 기권할 경우의 행동을 제어하는 매개변수가 있습니다. UnanimousBased 제공자는 접근을 허용하기 위해 만장일치 ACCESS_GRANTED 투표를 기대하며, 기권은 무시합니다. ACCESS_DENIED 투표가 있으면 접근을 거부합니다. 다른 구현체와 마찬가지로 모든 투표자가 기권할 경우의 행동을 제어하는 매개변수가 있습니다.
+
+투표를 다르게 집계하는 사용자 정의 AccessDecisionManager를 구현할 수도 있습니다. 예를 들어, 특정 AccessDecisionVoter의 투표에 추가 가중치를 부여하거나 특정 투표자의 거부 투표에 거부권 효과를 줄 수 있습니다.
+
+#### RoleVoter
+스프링 시큐리티와 함께 제공되는 가장 일반적으로 사용되는 AccessDecisionVoter는 RoleVoter로, 구성 속성을 역할 이름으로 처리하고 사용자가 해당 역할에 할당된 경우 접근을 허용하기 위해 투표합니다.
+
+ConfigAttribute가 ROLE_ 접두사로 시작하는 경우에 투표합니다. ROLE_ 접두사로 시작하는 하나 이상의 ConfigAttributes와 정확히 일치하는 문자열 표현( getAuthority() 메소드에서 반환)을 반환하는 GrantedAuthority가 있으면 접근을 허용하기 위해 투표합니다. ROLE_로 시작하는 ConfigAttribute와 정확히 일치하지 않는 경우 RoleVoter는 접근을 거부하기 위해 투표합니다. ROLE_로 시작하는 ConfigAttribute가 없으면 기권합니다.
+
+#### AuthenticatedVoter
+또 다른 투표자는 우리가 암시적으로 본 AuthenticatedVoter로, 익명, 완전 인증, 기억하기 인증된 사용자를 구분하는 데 사용할 수 있습니다. 많은 사이트에서는 기억하기 인증 하에 일정한 제한된 접근을 허용하지만, 사용자가 로그인하여 자신의 신원을 확인함으로써 전체 접근을 요구합니다.
+
+IS_AUTHENTICATED_ANONYMOUSLY 속성을 사용하여 익명 접근을 허용할 때 이 속성은 AuthenticatedVoter에 의해 처리되었습니다. 자세한 내용은 AuthenticatedVoter를 참조하십시오.
+
+#### Custom Voters
+또한 사용자 정의 AccessDecisionVoter를 구현하고 거의 모든 접근 제어 로직을 포함할 수 있습니다. 이는 애플리케이션에 특정할 수 있습니다(비즈니스 로직 관련) 또는 일부 보안 관리 로직을 구현할 수 있습니다. 예를 들어, 스프링 웹사이트에서는 계정이 정지된 사용자에게 실시간으로 접근을 거부하는 데 사용하는 투표자를 설명하는 블로그 기사를 찾을 수 있습니다.
+
+![after-invocation](https://github.com/taeyoon-ham/andalos/assets/165914588/fbb66edc-43b6-413f-a83b-405861178923)
+
+Spring Security의 많은 다른 부분들처럼, AfterInvocationManager에는 AfterInvocationProviderManager라는 단일 구체적 구현이 있으며, 이는 AfterInvocationProviders 목록을 폴링합니다. 각 AfterInvocationProvider는 반환 객체를 수정하거나 AccessDeniedException을 발생시킬 수 있습니다. 실제로 여러 제공자가 객체를 수정할 수 있으며, 이전 제공자의 결과가 목록에서 다음 제공자에게 전달됩니다.
+
+AfterInvocationManager를 사용하는 경우에도 MethodSecurityInterceptor의 AccessDecisionManager가 작업을 허용하도록 허용하는 구성 속성이 여전히 필요하다는 점을 유의해야 합니다. 일반적인 Spring Security에 포함된 AccessDecisionManager 구현을 사용하는 경우 특정 보안 메소드 호출에 대해 구성 속성이 정의되어 있지 않으면 각 AccessDecisionVoter는 투표에서 기권하게 됩니다. 이어서, AccessDecisionManager 속성 "allowIfAllAbstainDecisions"가 false인 경우 AccessDeniedException이 발생할 것입니다. 이 잠재적인 문제를 피할 수 있는 방법은 (i) "allowIfAllAbstainDecisions"를 true로 설정하는 것입니다(일반적으로 권장되지 않음) 또는 (ii) 적어도 하나의 구성 속성이 AccessDecisionVoter에 의해 접근을 허용하도록 투표하도록 하는 것입니다. 후자의 (권장되는) 접근 방식은 일반적으로 ROLE_USER 또는 ROLE_AUTHENTICATED 구성 속성을 통해 달성됩니다.
