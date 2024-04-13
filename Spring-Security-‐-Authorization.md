@@ -6,8 +6,8 @@
 먼저 요청 URI와 메소드에 인가 규칙을 적용하는 것을 고려해야 합니다. 아래에는 스프링 시큐리티 인가가 어떻게 작동하는지, 기본 모델을 설정한 후 어떻게 세밀하게 조정할 수 있는지에 대한 자세한 내용도 포함되어 있습니다.
 
 # Session Summary
-Authorization Architecture
-Authorize HTTP Requests
-Method Security
-Domain Object Security ACLs
-Authorization Events
+* Authorization Architecture
+* Authorize HTTP Requests
+* Method Security
+* Domain Object Security ACLs
+* Authorization Events
